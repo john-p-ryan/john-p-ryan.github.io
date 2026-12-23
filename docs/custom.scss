@@ -1,10 +1,11 @@
 /*-- scss:defaults --*/
 
 // Fonts -----------------------------------------------------------------
-$web-font-path: "https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500&display=swap";
+// Self-hosted (see the @font-face rules below); stops cosmo importing from Google
+$web-font-path: false;
 
-$font-family-sans-serif: "Source Sans 3", "Source Sans Pro", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-$headings-font-family:   "Source Serif 4", Georgia, "Times New Roman", serif;
+$font-family-sans-serif: "Source Sans 3", "Source Sans 3 Fallback", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$headings-font-family:   "Source Serif 4", "Source Serif 4 Fallback", Georgia, "Times New Roman", serif;
 $headings-font-weight:   600;
 $font-size-base:         1.05rem;
 $line-height-base:       1.6;
@@ -35,6 +36,62 @@ $table-cell-padding-y: .45rem;
 $table-cell-padding-x: .6rem;
 
 /*-- scss:rules --*/
+
+// Web fonts -------------------------------------------------------------
+// Served from /files/fonts so they arrive with the page. The two upright files
+// are also preloaded in _quarto.yml; keep the URLs there identical to these.
+$latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;   // characters in the font files
+@mixin web-font($family, $file, $weight, $style: normal) {
+  @font-face {
+    font-family: $family;
+    font-style: $style;
+    font-weight: $weight;
+    font-display: swap;
+    src: url("/files/fonts/#{$file}.woff2") format("woff2");
+    unicode-range: $latin;
+  }
+}
+@each $w in 400, 600, 700 { @include web-font("Source Sans 3", "source-sans-3", $w); }
+@include web-font("Source Sans 3", "source-sans-3-italic", 400, italic);
+@each $w in 500, 600, 700 { @include web-font("Source Serif 4", "source-serif-4", $w); }
+@include web-font("Source Serif 4", "source-serif-4-italic", 500, italic);
+
+// Stand-ins shown if a web font is late: system fonts scaled to the same width
+// and height, so text does not re-wrap when the real font takes over.
+// $size is (web font width / system font width), measured on this site's text.
+@mixin fallback-font($family, $local, $weight, $size, $ascent, $descent, $style: normal) {
+  @font-face {
+    font-family: $family;
+    font-style: $style;
+    font-weight: $weight;
+    src: $local;
+    size-adjust: $size * 1%;
+    ascent-override: $ascent * 100% / $size;
+    descent-override: $descent * 100% / $size;
+    line-gap-override: 0%;
+    unicode-range: $latin;
+  }
+}
+$sans: "Source Sans 3 Fallback";
+$arial-bold: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+@include fallback-font($sans, (local("Arial"), local("ArialMT"), local("Liberation Sans")), 400, 92.95, 102.4, 40);
+@include fallback-font($sans, $arial-bold, 600, 89.01, 102.4, 40);
+@include fallback-font($sans, $arial-bold, 700, 91.42, 102.4, 40);
+@include fallback-font($sans, (local("Arial Italic"), local("Arial-ItalicMT"), local("Liberation Sans Italic")), 400, 90.72, 102.4, 40, italic);
+
+$serif: "Source Serif 4 Fallback";
+$georgia-bold: local("Georgia Bold"), local("Georgia-Bold");
+@include fallback-font($serif, local("Georgia"), 500, 102.98, 103.6, 33.5);
+@include fallback-font($serif, $georgia-bold, 600, 87.7, 103.6, 33.5);
+@include fallback-font($serif, $georgia-bold, 700, 88.47, 103.6, 33.5);
+@include fallback-font($serif, (local("Georgia Italic"), local("Georgia-Italic")), 500, 94.9, 103.6, 33.5, italic);
+
+// Hold each icon's space while the icon font loads
+.bi::before { width: 1em; height: 1em; }
+
+// Quarto reserves 64px for the fixed navbar, then corrects it with JavaScript.
+// This is the navbar's real height; update it if the navbar's size changes.
+body.nav-fixed { padding-top: 76px; }
 
 // Base ------------------------------------------------------------------
 a {

@@ -35,6 +35,10 @@ format:
     respect-user-color-scheme: true
     toc: false
     link-external-newwindow: true
+    include-in-header:
+      text: |
+        <link rel="preload" href="/files/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/files/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
     grid:
       body-width: 1000px
       margin-width: 150px
